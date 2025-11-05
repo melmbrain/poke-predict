@@ -1,0 +1,38 @@
+================================================================================
+POKEMON CARD PRICE PREDICTION - MODEL COMPARISON REPORT
+================================================================================
+
+Dataset Information:
+  Training samples: 73,225
+  Validation samples: 17,770
+  Test samples: 17,783
+  Number of features: 34
+
+================================================================================
+MODEL PERFORMANCE COMPARISON
+================================================================================
+
+                     Model        MAE         RMSE       MAPE       R2  Directional_Accuracy    Dataset
+Exponential Moving Average  67.220485  1501.524799  33.280672 0.999895             89.566098 validation
+    Moving Average (3-day)  69.223973  1532.958542  46.507437 0.999891             97.107322 validation
+       Persistence (Naive)  74.202499  1759.196798  69.492856 0.999857             97.821804 validation
+                   XGBoost 118.970412  1709.862638  75.931334 0.999864             89.628004 validation
+                  LightGBM 803.546290 37144.006211 105.274598 0.936033             92.284315 validation
+
+================================================================================
+INTERPRETATION
+================================================================================
+
+Best Model: Exponential Moving Average
+  MAE: 67.22 yen
+  Interpretation: On average, predictions are off by 67 yen
+
+Improvement over baseline: 9.41%
+
+
+Metric Definitions:
+  MAE:  Mean Absolute Error - Average prediction error in yen
+  RMSE: Root Mean Squared Error - Penalizes large errors more
+  MAPE: Mean Absolute Percentage Error - Average error as % of actual price
+  R²:   Coefficient of Determination - How well model explains variance
+  Directional Accuracy: % of correct up/down price movement predictions
