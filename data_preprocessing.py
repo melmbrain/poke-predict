@@ -6,7 +6,7 @@ import numpy as np
 from typing import List, Tuple
 import warnings
 warnings.filterwarnings('ignore')
-
+from card_name_parser_pruned import PokemonCardParserPruned
 
 class PokemonDataPreprocessor:
     """Handles data loading, cleaning, and feature engineering"""
@@ -66,6 +66,43 @@ class PokemonDataPreprocessor:
     def engineer_features(self) -> pd.DataFrame:
         """Create lag features, rolling statistics, and other predictive features"""
         print("\nEngineering features...")
+
+        # ========== ADD THIS SECTION START ==========
+        # Parse card names for categorical features
+        print("  Parsing card names...")
+        parser = PokemonCardParserPruned()
+        self.df = parser.parse_dataframe(self.df)
+        
+        # One-hot encode card types
+        card_type_dummies = pd.get_dummies(self.df['parsed_card_type'], prefix='type')
+        self.df = pd.concat([self.df, card_type_dummies], axis=1)
+        
+        # One-hot encode rarities
+        rarity_dummies = pd.get_dummies(self.df['parsed_rarity'], prefix='rarity')
+        self.df = pd.concat([self.df, rarity_dummies], axis=1)
+        
+        # One-hot encode categories
+        category_dummies = pd.get_dummies(self.df['parsed_card_category'], prefix='cat')
+        self.df = pd.concat([self.df, category_dummies], axis=1)
+        
+        # Target encoding for Pokemon names (only frequent ones to avoid overfitting)
+        pokemon_counts = self.df['parsed_pokemon_name'].value_counts()
+        frequent_pokemon = pokemon_counts[pokemon_counts >= 10].index
+        
+        pokemon_avg_prices = {}
+        for pokemon in frequent_pokemon:
+            mask = self.df['parsed_pokemon_name'] == pokemon
+            avg_price = self.df.loc[mask, 'カードラッシュ買取'].mean()
+            pokemon_avg_prices[pokemon] = avg_price
+        
+        self.df['pokemon_avg_price'] = self.df['parsed_pokemon_name'].map(pokemon_avg_prices).fillna(0)
+        
+        print(f"    Added {len(card_type_dummies.columns)} card type features")
+        print(f"    Added {len(rarity_dummies.columns)} rarity features")
+        print(f"    Added {len(category_dummies.columns)} category features")
+        print(f"    Added Pokemon average price encoding")
+        # ========== ADD THIS SECTION END ==========
+
 
         # Target variable: next day buy price
         self.df['target'] = self.df.groupby('カードID')['カードラッシュ買取'].shift(-1)
@@ -188,13 +225,15 @@ class PokemonDataPreprocessor:
     def get_feature_columns(self) -> List[str]:
         """Return list of feature columns for modeling"""
         exclude_cols = ['日付', 'カードID', 'カード名', 'カテゴリ', '備考', 'target',
-                       'first_appearance', 'カードラッシュ買取', 'カードラッシュ販売',
-                       'カードラッシュ在庫', 'メルカリ平均', 'メルカリ販売数']
+                    'first_appearance', 'カードラッシュ買取', 'カードラッシュ販売',
+                    'カードラッシュ在庫', 'メルカリ平均', 'メルカリ販売数',
+                    'parsed_card_type', 'parsed_rarity', 'parsed_card_category',
+                    'parsed_pokemon_name', 'parsed_card_era']  # Exclude raw categorical columns
 
         feature_cols = [col for col in self.df.columns if col not in exclude_cols]
         return feature_cols
 
-    def run_pipeline(self, train_end_date='2025-10-29', val_end_date='2025-10-31'):
+    def run_pipeline(self, train_end_date='2025-11-02', val_end_date='2025-11-03'):
         """Run complete preprocessing pipeline"""
         print("="*80)
         print("POKEMON CARD PRICE PREDICTION - DATA PREPROCESSING PIPELINE")
@@ -222,8 +261,7 @@ class PokemonDataPreprocessor:
 if __name__ == "__main__":
     # Example usage
     file_paths = [
-        "/mnt/c/Users/401-24/Desktop/pokepoke/pokemon_card_prices_2025-10 (1).xlsx",
-        "/mnt/c/Users/401-24/Desktop/pokepoke/pokemon_card_prices_2025-11.xlsx"
+        "pokemon_card_prices_2025-11-04.xlsx"  # Or whatever your latest file is named
     ]
 
     preprocessor = PokemonDataPreprocessor(file_paths)
@@ -231,7 +269,7 @@ if __name__ == "__main__":
 
     # Save processed data
     print("Saving processed data...")
-    train_df.to_csv('train_data.csv', index=False)
-    val_df.to_csv('val_data.csv', index=False)
-    test_df.to_csv('test_data.csv', index=False)
-    print("Done! Saved train_data.csv, val_data.csv, test_data.csv")
+    train_df.to_csv('train_data_enhanced.csv', index=False)  # Changed name
+    val_df.to_csv('val_data_enhanced.csv', index=False)      # Changed name
+    test_df.to_csv('test_data_enhanced.csv', index=False)    # Changed name
+    print("Done! Saved train_data_enhanced.csv, val_data_enhanced.csv, test_data_enhanced.csv")
