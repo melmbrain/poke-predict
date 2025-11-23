@@ -1,0 +1,36 @@
+# Data files (too large for git)
+*.csv
+*.xlsx
+*.pkl
+*.json
+
+# Debug files
+debug_*.html
+debug_*.py
+*_debug.html
+mercari_debug.html
+
+# Cache
+__pycache__/
+*.pyc
+.cache/
+
+# Temporary
+NUL
+*.tmp
+
+# Downloaded files
+downloaded_files/
+
+# Test files
+test_*.py
+test_*.csv
+
+# Keep important directories
+!scripts/
+!data/
+!archive/
+
+# But ignore data inside
+data/**/*.csv
+archive/**/*.csv

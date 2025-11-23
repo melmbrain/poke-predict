@@ -1,187 +1,227 @@
 # Pokemon Card Price Prediction
 
-A comprehensive machine learning framework for predicting Pokemon card prices using historical data.
+포켓몬 카드 매입 가격 예측 시스템
 
-## Overview
+---
 
-This project implements and compares multiple models for predicting Pokemon card prices:
-- **Baseline Models**: Persistence, Moving Average, Exponential Moving Average
-- **Machine Learning**: LightGBM, XGBoost
-- **Deep Learning**: LSTM (Long Short-Term Memory networks)
-- **Ensemble**: Weighted combination of models
+## 🚀 빠른 시작
 
-## Data
-
-- **Time period**: 15 days (Oct 20 - Nov 3, 2025)
-- **Records**: 123,114+ price observations
-- **Unique cards**: 14,336+
-- **Features**: Card buy/sell prices, stock levels, market trends
-
-## Features
-
-The pipeline automatically creates 40+ features including:
-- Lag features (1, 2, 3, 7 days)
-- Rolling statistics (moving averages, volatility)
-- Price momentum and trends
-- Market-level aggregates
-- Card-specific statistics
-- Time-based features
-
-## Installation
-
+### 1. 예측하기
 ```bash
-pip install -r requirements.txt
+# 카드 이름으로 검색 및 예측
+python3 predict_single_card.py "ピカチュウ"
+
+# 특정 카드 ID로 예측
+python3 predict_by_id.py
 ```
 
-## Quick Start
-
-### 1. Run Complete Comparison
-
+### 2. 모델 재학습
 ```bash
-python compare_models.py
+# 새 데이터로 모델 재학습
+python3 train_full_model.py
 ```
 
-This will:
-- Load and preprocess data
-- Train all models
-- Generate comparison metrics
-- Create visualizations
-- Save a detailed report
-
-### 2. Use Individual Components
-
-```python
-from data_preprocessing import PokemonDataPreprocessor
-from models import LightGBMModel
-
-# Preprocess data
-file_paths = [
-    "pokemon_card_prices_2025-10 (1).xlsx",
-    "pokemon_card_prices_2025-11.xlsx"
-]
-
-preprocessor = PokemonDataPreprocessor(file_paths)
-train_df, val_df, test_df, feature_cols = preprocessor.run_pipeline()
-
-# Train a model
-model = LightGBMModel()
-model.train(train_df, feature_cols)
-
-# Make predictions
-predictions = model.predict(test_df, feature_cols)
+### 3. 데이터 병합
+```bash
+# 새 엑셀 데이터 병합
+python3 merge_new_data.py
 ```
 
-## Project Structure
+---
+
+## 📊 현재 상태 (Version 3.0) ⭐
+
+- **데이터 기간**: 2025-10-20 ~ 2025-11-19 (**31일**) 🎉
+- **레코드 수**: 225,321개 (학습용: 210,885개)
+- **카드 수**: 8,996개 (3일 이상 데이터)
+- **최고 모델**: Gradient Boosting
+  - Test MAE: **¥476** (평균 오차, 24일 모델보다 2.5% 개선!)
+  - R² Score: **0.9995** (99.95% 분산 설명)
+  - 67.9% 카드가 10% 이내 정확도
+  - **중앙값 오차: ¥39** (50%가 ¥39 이내!)
+- **피처 수**: 236개
+- **학습 날짜**: 2025-11-19 17:48:56
+
+---
+
+## 📁 중요 파일
+
+### 데이터
+- `all_data_complete.csv` - 전체 통합 데이터 (최신)
+
+### 모델
+- `pokemon_price_model_20251119_174856.pkl` - **최종 프로덕션 모델** ⭐⭐ 31일 데이터
+- `model_metadata_20251119_174856.pkl` - 모델 메타데이터 ⭐⭐ 최신
+- `pokemon_price_model_20251119_172353.pkl` - 24일 데이터 모델
+- `pokemon_price_model_20251106_175203.pkl` - 16일 데이터 모델
+
+### 문서
+- `PROJECT_LOG.md` - **모든 변경사항 기록** ⭐
+- `MODEL_TRAINING_RESULTS_31DAYS.md` - **31일 데이터 최종 결과** ⭐⭐ 최신!
+- `MODEL_TRAINING_RESULTS_24DAYS.md` - 24일 데이터 학습 결과
+- `VERSION_HISTORY.md` - 버전별 변경사항
+- `FILE_REGISTRY.md` - 파일 목록 및 상태
+- `MODEL_EXPLANATION.md` - **모델 상세 설명 (피처 236개 설명)** ⭐
+- `MODEL_COMPARISON.md` - Prophet vs GB 비교
+
+---
+
+## 🔧 주요 스크립트
+
+### 예측
+- `predict_single_card.py` - 단일 카드 예측 (추천) ⭐
+- `predict_by_id.py` - 카드 ID로 직접 예측
+- `predict_price_spikes.py` - 가격 급등 예측
+
+### 분석
+- `analyze_groups.py` - 포켓몬/시리즈 그룹 분석
+- `find_cheap_cards_absolute_gains.py` - 저가 고수익 카드 찾기
+
+### 학습
+- `train_full_model.py` - 모델 학습 메인 스크립트
+- `data_preprocessing.py` - 데이터 전처리
+
+### 유틸리티
+- `merge_new_data.py` - 신규 데이터 병합
+- `add_new_data.py` - 데이터 추가
+
+---
+
+## ⚠️ 중요 규칙
+
+### 1. 변경사항은 반드시 기록
+모든 중요한 작업 후 `PROJECT_LOG.md`에 기록:
+```markdown
+### 2025-MM-DD HH:MM - [작업 제목]
+**작업자**: 이름
+**파일**: 파일명
+**변경사항**: 내용
+```
+
+### 2. 새 버전 릴리스 시
+1. `VERSION_HISTORY.md` 업데이트
+2. `FILE_REGISTRY.md` 업데이트
+3. 구 모델/데이터 아카이브
+
+### 3. 파일 아카이브
+사용하지 않는 파일은 `archive/` 폴더로:
+```bash
+mv old_file.pkl archive/old_models/
+```
+
+---
+
+## 📈 다음 단계 (TODO)
+
+- [x] ~~24일 데이터로 모델 재학습~~ ✅ 완료 (2025-11-19)
+- [x] ~~train/val/test 데이터 재생성~~ ✅ 완료
+- [x] ~~성능 비교 (16일 vs 24일)~~ ✅ 완료
+- [x] ~~Prophet 모델 실험~~ ✅ 완료 (데이터 부족으로 3개월 후 재평가)
+- [ ] 3개월 데이터 확보 후 Prophet 재평가
+- [ ] Hybrid 모델 실험 (Prophet + GB)
+
+---
+
+## 📚 문서 링크
+
+- **프로젝트 로그**: `PROJECT_LOG.md` - 모든 기록은 여기!
+- **버전 히스토리**: `VERSION_HISTORY.md`
+- **파일 레지스트리**: `FILE_REGISTRY.md`
+- **모델 설명**: `MODEL_EXPLANATION.md`
+- **상세 README**: `README_COMPLETE.md`
+
+---
+
+## 🆘 도움말
+
+### 최신 모델 파일 찾기
+```bash
+ls -lt pokemon_price_model_*.pkl | head -1
+```
+
+### 데이터 기간 확인
+```bash
+python3 -c "import pandas as pd; df = pd.read_csv('all_data_complete.csv'); df['日付'] = pd.to_datetime(df['日付']); print(f'{df[\"日付\"].min()} ~ {df[\"日付\"].max()}, {len(df):,} records')"
+```
+
+### 모델 성능 확인
+```bash
+python -c "import joblib; m = joblib.load('model_metadata_20251119_174856.pkl'); print(f'Test MAE: ¥{m[\"best_model_metrics\"][\"Test MAE\"]:.0f}'); print(f'Test R²: {m[\"best_model_metrics\"][\"Test R²\"]:.4f}'); print(f'Test Size: {m[\"test_size\"]:,}')"
+```
+
+---
+
+## 🏗️ 프로젝트 구조
 
 ```
 pokepoke/
-├── data_preprocessing.py    # Data loading and feature engineering
-├── models.py                 # All model implementations
-├── compare_models.py         # Model comparison framework
-├── requirements.txt          # Python dependencies
-└── README.md                # This file
-
-# Generated outputs:
-├── train_data.csv           # Processed training data
-├── val_data.csv             # Validation data
-├── test_data.csv            # Test data
-├── model_comparison.png     # Performance charts
-├── predictions_sample.png   # Sample predictions visualization
-├── feature_importance_*.png # Feature importance plots
-└── model_comparison_report.txt  # Detailed results
+├── README.md                   # 이 파일
+├── PROJECT_LOG.md              # 프로젝트 로그 ⭐⭐⭐
+├── VERSION_HISTORY.md          # 버전 히스토리
+├── FILE_REGISTRY.md            # 파일 레지스트리
+│
+├── all_data_complete.csv       # 통합 데이터
+├── pokemon_price_model_*.pkl   # 모델 파일
+├── model_metadata_*.pkl        # 메타데이터
+│
+├── train_full_model.py         # 학습 스크립트
+├── predict_single_card.py      # 예측 스크립트
+├── merge_new_data.py           # 데이터 병합
+│
+├── archive/                    # 아카이브 폴더
+│   ├── old_models/            # 구 모델
+│   ├── old_data/              # 구 데이터
+│   └── old_scripts/           # 구 스크립트
+│
+└── logs/                       # 실행 로그
 ```
 
-## Models
+---
 
-### Baseline Models
-- **Persistence**: Tomorrow's price = today's price
-- **Moving Average**: Average of last N days
-- **Exponential Moving Average**: Weighted average favoring recent prices
+## 💡 팁
 
-### Machine Learning
-- **LightGBM**: Fast gradient boosting, handles missing data well
-- **XGBoost**: Powerful gradient boosting with regularization
+1. **기록이 생명**: 모든 중요한 변경은 `PROJECT_LOG.md`에
+2. **버전 관리**: 새 모델은 버전 업 후 구 모델 아카이브
+3. **데이터 백업**: 병합 전 자동 백업 생성됨
+4. **정기 정리**: 월 1회 아카이브 폴더 정리
 
-### Deep Learning
-- **LSTM**: Recurrent neural network for sequential patterns
-  - 2-layer LSTM with dropout
-  - Attention to recent price movements
-  - Early stopping to prevent overfitting
+---
 
-## Evaluation Metrics
+## 📞 문의
 
-- **MAE** (Mean Absolute Error): Average prediction error in yen
-- **RMSE**: Root Mean Squared Error (penalizes large errors)
-- **MAPE**: Mean Absolute Percentage Error (%)
-- **R²**: Coefficient of determination
-- **Directional Accuracy**: % of correct up/down predictions
+문제 발생 시:
+1. `PROJECT_LOG.md` 확인
+2. `FILE_REGISTRY.md`에서 파일 상태 확인
+3. `VERSION_HISTORY.md`에서 최근 변경사항 확인
 
-## Validation Strategy
+---
 
-Uses time-based split (NOT random):
-- **Train**: Oct 20-29 (10 days)
-- **Validation**: Oct 30-31 (2 days)
-- **Test**: Nov 1-3 (3 days)
+**최종 업데이트**: 2025-11-19 17:49
+**현재 버전**: **3.0** ⭐
+**프로젝트 상태**: ✅ ACTIVE
 
-This prevents data leakage and tests real-world prediction ability.
+---
 
-## Customization
+## 📢 최신 업데이트 (2025-11-19 오후)
 
-### Adjust Train/Val/Test Split
+✅ **31일 데이터로 최종 모델 학습 완료!** 🎉
+- **최종 모델**: `pokemon_price_model_20251119_174856.pkl`
+- **데이터**: 225,321 레코드 (10-20 ~ **11-19**, 31일)
+- **Test MAE**: **¥476** (24일 ¥488보다 **2.5% 개선**)
+- **Test R²**: 0.9995
+- **중앙값 오차**: ¥39 (50%가 ¥39 이내!)
+- **피처**: 236개
+- **테스트**: 37,558개 카드로 철저히 검증 (24일 대비 15배)
 
-```python
-preprocessor.run_pipeline(
-    train_end_date='2025-10-28',
-    val_end_date='2025-10-30'
-)
-```
+✅ **24일 데이터로 모델 재학습 완료** (오전)
+- 모델: `pokemon_price_model_20251119_172353.pkl`
+- Test MAE: ¥488
+- 232개 피처
 
-### Modify Model Parameters
+✅ **Prophet 모델 실험 완료**
+- 안정된 가격 카드에서 MAE ¥88 (4.4%)
+- 결론: 3개월 후 재평가 필요
 
-```python
-# LightGBM with custom parameters
-model = LightGBMModel(params={
-    'num_leaves': 50,
-    'learning_rate': 0.1,
-    'n_estimators': 1000
-})
-
-# LSTM with longer sequences
-lstm = LSTMModel(
-    sequence_length=10,
-    epochs=100,
-    batch_size=32
-)
-```
-
-### Create Custom Ensemble
-
-```python
-from models import EnsembleModel
-
-ensemble = EnsembleModel(
-    models=[lgb_model, xgb_model, lstm_model],
-    weights=[0.4, 0.4, 0.2]
-)
-```
-
-## Tips for Best Results
-
-1. **More data is better**: The models will improve with 30+ days of data
-2. **Feature engineering**: Add domain-specific features (card rarity, set releases, etc.)
-3. **Hyperparameter tuning**: Use grid search or Bayesian optimization
-4. **Regular retraining**: Retrain daily as new data becomes available
-5. **Monitor drift**: Track if model performance degrades over time
-
-## Next Steps
-
-- [ ] Collect more historical data (aim for 30-60 days)
-- [ ] Add external features (Pokemon popularity, tournament results)
-- [ ] Implement Prophet for seasonal patterns
-- [ ] Try Transformer models (Temporal Fusion Transformer)
-- [ ] Build production API for real-time predictions
-- [ ] Add confidence intervals to predictions
-
-## License
-
-MIT
+📊 **상세 결과**:
+- [MODEL_TRAINING_RESULTS_31DAYS.md](MODEL_TRAINING_RESULTS_31DAYS.md) ⭐⭐ 최신!
+- [MODEL_TRAINING_RESULTS_24DAYS.md](MODEL_TRAINING_RESULTS_24DAYS.md)
